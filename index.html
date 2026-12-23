@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ငွေစရင်း POP - Neo Brutalism Finance App</title>
+  <style>
+    :root {
+      --bg: #FFF9E6;
+      --ink: #111111;
+      --yellow: #FFE600;
+      --mint: #8EF0C4;
+      --pink: #FF85B3;
+      --sky: #8FD3FF;
+      --purple: #C792EA;
+      --orange: #FFB86C;
+      --white: #FFFFFF;
+      --shadow: 4px 4px 0px #111111;
+      --shadow-sm: 2px 2px 0px #111111;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Myanmar", "Padauk", sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(#11111118 1.5px, transparent 1.5px);
+      background-size: 18px 18px;
+      color: var(--ink);
+      padding-bottom: 92px;
+    }
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-badge {
+      background: var(--ink);
+      color: var(--yellow);
+      font-weight: 900;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      transform: rotate(-3deg);
+    }
+    .topbar h1 { margin: 0; font-size: 17px; font-weight: 900; letter-spacing: 0.2px; }
+    .card {
+      background: var(--white);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .balance-card { background: var(--mint); position: relative; overflow: hidden; }
+    .balance-label { font-size: 13px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+    .sticker {
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .balance-val { font-size: 30px; font-weight: 900; margin: 6px 0 8px; letter-spacing: -0.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .income-box { background: var(--sky); }
+    .expense-box { background: var(--pink); }
+    .stat-title { font-size: 12px; font-weight: 800; }
+    .stat-val { font-size: 19px; font-weight: 900; margin-top: 4px; }
+    .btn {
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      background: var(--yellow);
+      color: var(--ink);
+      font-weight: 800;
+      padding: 10px 14px;
+      box-shadow: 3px 3px 0 var(--ink);
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; box-shadow: var(--shadow-sm); }
+    .btn-mint { background: var(--mint); }
+    .btn-pink { background: var(--pink); }
+    .btn-sky { background: var(--sky); }
+    .btn-white { background: var(--white); }
+    .btn-purple { background: var(--purple); }
+    .btn-block { width: 100%; }
+    input, select, textarea {
+      width: 100%;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 15px;
+      margin-bottom: 10px;
+      background: #fff;
+      font-family: inherit;
+      font-weight: 600;
+      outline: none;
+    }
+    input:focus, select:focus { box-shadow: 3px 3px 0 var(--ink); }
+    .label { font-size: 12px; font-weight: 800; margin-bottom: 4px; display: block; }
+    .type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .type-btn {
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px;
+      font-weight: 900;
+      background: #fff;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+    .type-btn.active.expense { background: var(--pink); }
+    .type-btn.active.income { background: var(--mint); }
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .cat-chip {
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      background: #fff;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .cat-chip .emoji { font-size: 18px; display: block; margin-bottom: 2px; }
+    .cat-chip.active { background: var(--yellow); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+    .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .search-row input { margin-bottom: 0; flex: 1; }
+    .filter-pills { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .pill {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #fff;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--ink); color: var(--yellow); }
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #fff;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .tx-icon {
+      width: 38px; height: 38px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .tx-icon.inc { background: var(--mint); }
+    .tx-icon.exp { background: var(--pink); }
+    .tx-meta { min-width: 0; }
+    .tx-note { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-sub { font-size: 11px; font-weight: 700; color: #444; }
+    .tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tx-amount { font-weight: 900; font-size: 14px; }
+    .tx-amount.inc { color: #056636; }
+    .tx-amount.exp { color: #9d174d; }
+    .icon-btn {
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: var(--bg);
+      padding: 4px 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .progress-wrap {
+      height: 18px;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+      background: #fff;
+      margin-top: 6px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: repeating-linear-gradient(45deg, #111, #111 8px, #FFE600 8px, #FFE600 16px);
+      transition: width 0.25s ease;
+    }
+    /* Chart */
+    .chart-wrap {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 150px;
+      padding: 10px 4px 4px;
+      border: 2px dashed var(--ink);
+      border-radius: 12px;
+      background: #fff;
+      margin-top: 8px;
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+    .bar-pair { display: flex; gap: 3px; align-items: flex-end; height: 112px; }
+    .bar { width: 10px; border: 1.5px solid var(--ink); border-radius: 4px 4px 0 0; min-height: 2px; }
+    .bar.inc { background: var(--mint); }
+    .bar.exp { background: var(--pink); }
+    .bar-lbl { font-size: 10px; font-weight: 800; }
+    .cat-bar-row { margin-bottom: 10px; }
+    .cat-bar-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+    .cat-track { height: 14px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; overflow: hidden; }
+    .cat-fill { height: 100%; background: var(--purple); }
+    /* Bottom Nav */
+    .nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: var(--white);
+      border-top: 3px solid var(--ink);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 8px;
+      max-width: 480px;
+      margin: 0 auto;
+      z-index: 30;
+    }
+    .nav button {
+      border: 2px solid transparent;
+      background: transparent;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 8px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: inherit;
+    }
+    .nav button .n-ico { font-size: 17px; }
+    .nav button.active {
+      background: var(--yellow);
+      border-color: var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: var(--white);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 16px;
+      width: 100%;
+      max-width: 380px;
+    }
+    .toast {
+      position: fixed;
+      top: 72px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: var(--yellow);
+      padding: 8px 16px; border-radius: 999px;
+      font-weight: 800; font-size: 13px;
+      z-index: 60;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .hidden { display: none !important; }
+    .row-gap { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-badge">POP</span>
+        <h1>ငွေစရင်း App</h1>
+      </div>
+      <button class="btn btn-sm btn-white" id="toggleEyeBtn" onclick="toggleHide()">👁 ဖျောက်</button>
+    </div>
+
+    <!-- TAB 1: HOME (Bento Dashboard) -->
+    <section id="tab-home">
+      <div class="card balance-card">
+        <div class="balance-label">
+          <span>လက်ရှိ လက်ကျန်ငွေ</span>
+          <span class="sticker" id="currencyBadge">MMK (Ks)</span>
+        </div>
+        <div class="balance-val" id="balanceText">0 Ks</div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
+          <span>ဒီလ ရည်မှန်းချက်: <span id="goalLabel">500,000 Ks</span></span>
+          <span id="goalPctLabel">0%</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="goalBar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card income-box">
+          <div class="stat-title">📈 စုစုပေါင်း ဝင်ငွေ</div>
+          <div class="stat-val" id="incomeText">0 Ks</div>
+        </div>
+        <div class="card expense-box">
+          <div class="stat-title">📉 စုစုပေါင်း ထွက်ငွေ</div>
+          <div class="stat-val" id="expenseText">0 Ks</div>
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--orange);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="font-weight:900;font-size:13px;">⚡ အမြန်စာရင်းသွင်း</div>
+        <div class="row-gap">
+          <button class="btn btn-sm btn-mint" onclick="quickOpen('income')">+ ဝင်ငွေ</button>
+          <button class="btn btn-sm btn-pink" onclick="quickOpen('expense')">- ထွက်ငွေ</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:15px;">🧾 စာရင်းမှတ်တမ်းများ</strong>
+          <span class="sticker" id="txCountBadge">0 ခု</span>
+        </div>
+
+        <div class="search-row">
+          <input type="text" id="searchInput" placeholder="ရှာဖွေရန် (မှတ်ချက် / အမျိုးအစား)" oninput="render()" />
+        </div>
+        <div class="filter-pills">
+          <button class="pill active" data-filter="all" onclick="setFilter('all')">အားလုံး</button>
+          <button class="pill" data-filter="income" onclick="setFilter('income')">ဝင်ငွေ</button>
+          <button class="pill" data-filter="expense" onclick="setFilter('expense')">ထွက်ငွေ</button>
+        </div>
+
+        <div id="txList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ADD / EDIT -->
+    <section id="tab-add" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 12px;" id="formTitle">➕ စာရင်းအသစ် ထည့်ရန်</h3>
+
+        <div class="type-toggle">
+          <button type="button" class="type-btn expense active" id="btnTypeExpense" onclick="setTxType('expense')">📉 ထွက်ငွေ (-)</button>
+          <button type="button" class="type-btn income" id="btnTypeIncome" onclick="setTxType('income')">📈 ဝင်ငွေ (+)</button>
+        </div>
+
+        <label class="label">ပမာဏ</label>
+        <input type="number" id="txAmount" placeholder="ဥပမာ 15000" inputmode="numeric" />
+
+        <div class="preset-row">
+          <button class="btn btn-sm btn-white" type="button" onclick="addPreset(5000)">+5,000</button>
+          <button class="btn btn-sm btn-white" type="button" onclick="addPreset(10000)">+10,000</button>
+          <button class="btn btn-sm btn-white" type="button" onclick="addPreset(50000)">+50,000</button>
+          <button class="btn btn-sm btn-white" type="button" onclick="addPreset(100000)">+100k</button>
+        </div>
+
+        <label class="label">အမျိုးအစား ရွေးပါ</label>
+        <div class="cat-grid" id="catGrid"></div>
+
+        <label class="label">မှတ်ချက်</label>
+        <input type="text" id="txNote" placeholder="ဥပမာ ထမင်းစား / ဆိုင်အရောင်း" />
+
+        <label class="label">နေ့စွဲ</label>
+        <input type="date" id="txDate" />
+
+        <div class="row-gap">
+          <button class="btn btn-mint" style="flex:1;" onclick="saveTx()" id="saveBtn">သိမ်းဆည်းမည်</button>
+          <button class="btn btn-white hidden" id="cancelEditBtn" onclick="cancelEdit()">ပယ်ဖျက်</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ANALYTICS -->
+    <section id="tab-analytics" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>📊 ၇ ရက်တာ ဝင်ငွေ vs ထွက်ငွေ</strong>
+          <span class="sticker">7 DAYS</span>
+        </div>
+        <div style="display:flex;gap:12px;font-size:11px;font-weight:800;margin-top:6px;">
+          <span>🟩 ဝင်ငွေ</span>
+          <span>🟥 ထွက်ငွေ</span>
+        </div>
+        <div class="chart-wrap" id="weekChart"></div>
+      </div>
+
+      <div class="card">
+        <strong style="display:block;margin-bottom:10px;">🏷 အသုံးစရိတ် အမျိုးအစားအလိုက် (%)</strong>
+        <div id="categoryBreakdown"></div>
+      </div>
+
+      <div class="card" style="background:var(--yellow);">
+        <strong>💡 ငွေသုံးမှု အခြေအနေ</strong>
+        <p id="spendingTip" style="margin:6px 0 0;font-size:13px;font-weight:700;"></p>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 10px;">⚙️ ဆက်တင်များ</h3>
+        <label class="label">လစဉ် အသုံးစရိတ် ရည်မှန်းချက်</label>
+        <input type="number" id="goalInput" />
+        <button class="btn btn-mint btn-block" onclick="saveGoal()">ရည်မှန်းချက် သိမ်းမည်</button>
+      </div>
+
+      <div class="card">
+        <label class="label">ငွေကြေး ယူနစ် (Currency)</label>
+        <select id="currencySelect" onchange="saveCurrency()">
+          <option value="Ks">MMK - ကျပ် (Ks)</option>
+          <option value="$">USD - ဒေါ်လာ ($)</option>
+          <option value="฿">THB - ဘတ် (฿)</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;">💾 Data Backup & Export</h3>
+        <div class="row-gap" style="margin-bottom:10px;">
+          <button class="btn btn-sky" style="flex:1;" onclick="exportJSON()">JSON Backup</button>
+          <button class="btn btn-purple" style="flex:1;" onclick="exportCSV()">CSV Export</button>
+        </div>
+        <label class="label">JSON Backup မှ ပြန်တင်ရန် (Restore)</label>
+        <input type="file" id="importFile" accept=".json" onchange="importJSON(event)" />
+        <hr style="border:1.5px dashed #111;margin:12px 0;" />
+        <button class="btn btn-pink btn-block" onclick="confirmClearAll()">🗑 စာရင်းအားလုံး ဖျက်မည်</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation (4 Tabs) -->
+  <nav class="nav">
+    <button class="active" data-tab="home" onclick="switchTab('home')">
+      <span class="n-ico">🏠</span><span>ပင်မ</span>
+    </button>
+    <button data-tab="add" onclick="switchTab('add')">
+      <span class="n-ico">➕</span><span>စာရင်းသွင်း</span>
+    </button>
+    <button data-tab="analytics" onclick="switchTab('analytics')">
+      <span class="n-ico">📊</span><span>သုံးသပ်ချက်</span>
+    </button>
+    <button data-tab="settings" onclick="switchTab('settings')">
+      <span class="n-ico">⚙️</span><span>ဆက်တင်</span>
+    </button>
+  </nav>
+
+  <!-- Custom Confirm Modal -->
+  <div class="modal-backdrop hidden" id="confirmModal">
+    <div class="modal">
+      <h3 style="margin:0 0 8px;" id="modalTitle">သေချာပါသလား?</h3>
+      <p style="margin:0 0 14px;font-size:14px;font-weight:600;" id="modalMsg"></p>
+      <div class="row-gap">
+        <button class="btn btn-white" style="flex:1;" onclick="closeModal()">မလုပ်ပါ</button>
+        <button class="btn btn-pink" style="flex:1;" id="modalConfirmBtn">သေချာတယ်</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'neo_finance_full_v2';
+    const CATEGORIES = {
+      expense: [
+        { id: 'food', name: 'အစားအသောက်', emoji: '🍜' },
+        { id: 'transport', name: 'ခရီး/ဆီ', emoji: '🛵' },
+        { id: 'shop', name: 'ဈေးဝယ်', emoji: '🛍' },
+        { id: 'bill', name: 'ဘေလ်', emoji: '📱' },
+        { id: 'stock', name: 'ကုန်ပစ္စည်း', emoji: '📦' },
+        { id: 'health', name: 'ကျန်းမာရေး', emoji: '💊' },
+        { id: 'home', name: 'အိမ်သုံး', emoji: '🏠' },
+        { id: 'other', name: 'အခြား', emoji: '💸' }
+      ],
+      income: [
+        { id: 'sales', name: 'အရောင်း', emoji: '🛒' },
+        { id: 'salary', name: 'လစာ', emoji: '💼' },
+        { id: 'bonus', name: 'အမြတ်/ဆု', emoji: '🎁' },
+        { id: 'other_inc', name: 'အခြား', emoji: '💰' }
+      ]
+    };
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function dateOffsetISO(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return d.toISOString().slice(0, 10);
+    }
+
+    let state = loadState();
+    let hideAmount = false;
+    let currentFilter = 'all';
+    let currentType = 'expense';
+    let selectedCat = 'food';
+    let editingId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        goal: 500000,
+        currency: 'Ks',
+        txs: [
+          { id: 101, type: 'income', category: 'sales', amount: 350000, note: 'နေ့စဉ် အရောင်းဝင်ငွေ', date: todayISO() },
+          { id: 102, type: 'expense', category: 'food', amount: 18500, note: 'နေ့လည်စာနှင့် ကော်ဖီ', date: todayISO() },
+          { id: 103, type: 'expense', category: 'transport', amount: 12000, note: 'ဆိုင်ကယ်ဆီထည့်', date: dateOffsetISO(1) },
+          { id: 104, type: 'income', category: 'sales', amount: 220000, note: 'ဖောက်သည် အကြွေးဆပ်', date: dateOffsetISO(2) },
+          { id: 105, type: 'expense', category: 'stock', amount: 95000, note: 'ကုန်ပစ္စည်း အဝယ်', date: dateOffsetISO(3) }
+        ]
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function fmt(n) {
+      if (hideAmount) return '••••••';
+      const num = Number(n || 0).toLocaleString('en-US');
+      return state.currency === 'Ks' ? `${num} Ks` : `${state.currency}${num}`;
+    }
+
+    function getCatMeta(type, catId) {
+      const list = CATEGORIES[type] || [];
+      return list.find(c => c.id === catId) || list[list.length - 1] || { name: 'အခြား', emoji: '💸' };
+    }
+
+    function switchTab(name) {
+      ['home', 'add', 'analytics', 'settings'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.nav button').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === name);
+      });
+      render();
+    }
+
+    function quickOpen(type) {
+      cancelEdit();
+      setTxType(type);
+      switchTab('add');
+    }
+
+    function setTxType(type) {
+      currentType = type;
+      document.getElementById('btnTypeExpense').classList.toggle('active', type === 'expense');
+      document.getElementById('btnTypeIncome').classList.toggle('active', type === 'income');
+      selectedCat = CATEGORIES[type][0].id;
+      renderCategories();
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('catGrid');
+      grid.innerHTML = CATEGORIES[currentType].map(c => `
+        <div class="cat-chip ${selectedCat === c.id ? 'active' : ''}" onclick="selectCat('${c.id}')">
+          <span class="emoji">${c.emoji}</span>
+          <span>${c.name}</span>
+        </div>
+      `).join('');
+    }
+
+    function selectCat(id) {
+      selectedCat = id;
+      renderCategories();
+    }
+
+    function addPreset(val) {
+      const el = document.getElementById('txAmount');
+      el.value = (Number(el.value) || 0) + val;
+    }
+
+    function saveTx() {
+      const amount = Number(document.getElementById('txAmount').value);
+      const catMeta = getCatMeta(currentType, selectedCat);
+      const note = document.getElementById('txNote').value.trim() || catMeta.name;
+      const date = document.getElementById('txDate').value || todayISO();
+
+      if (!amount || amount <= 0) {
+        showToast('ပမာဏ မှန်ကန်စွာ ထည့်ပါ');
+        return;
+      }
+
+      if (editingId) {
+        const idx = state.txs.findIndex(t => t.id === editingId);
+        if (idx !== -1) {
+          state.txs[idx] = { ...state.txs[idx], type: currentType, category: selectedCat, amount, note, date };
+        }
+        showToast('စာရင်း ပြင်ဆင်ပြီးပါပြီ');
+        cancelEdit();
+      } else {
+        state.txs.unshift({ id: Date.now(), type: currentType, category: selectedCat, amount, note, date });
+        showToast('စာရင်းအသစ် သိမ်းပြီးပါပြီ');
+      }
+
+      saveState();
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+      document.getElementById('txDate').value = todayISO();
+      switchTab('home');
+    }
+
+    function editTx(id) {
+      const tx = state.txs.find(t => t.id === id);
+      if (!tx) return;
+      editingId = id;
+      currentType = tx.type;
+      selectedCat = tx.category;
+      document.getElementById('btnTypeExpense').classList.toggle('active', tx.type === 'expense');
+      document.getElementById('btnTypeIncome').classList.toggle('active', tx.type === 'income');
+      renderCategories();
+      document.getElementById('txAmount').value = tx.amount;
+      document.getElementById('txNote').value = tx.note;
+      document.getElementById('txDate').value = tx.date;
+      document.getElementById('formTitle').textContent = '✏️ စာရင်း ပြင်ဆင်ရန်';
+      document.getElementById('saveBtn').textContent = 'ပြင်ဆင်မှု သိမ်းမည်';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      switchTab('add');
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      document.getElementById('formTitle').textContent = '➕ စာရင်းအသစ် ထည့်ရန်';
+      document.getElementById('saveBtn').textContent = 'သိမ်းဆည်းမည်';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+      document.getElementById('txDate').value = todayISO();
+    }
+
+    function openModal(title, msg, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMsg').textContent = msg;
+      const btn = document.getElementById('modalConfirmBtn');
+      btn.onclick = () => { closeModal(); onConfirm(); };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function confirmDeleteTx(id) {
+      openModal('စာရင်း ဖျက်မလား?', 'ဒီစာရင်းကို ဖျက်လိုက်ရင် ပြန်ယူလို့မရပါဘူး။', () => {
+        state.txs = state.txs.filter(t => t.id !== id);
+        saveState();
+        render();
+        showToast('ဖျက်ပြီးပါပြီ');
+      });
+    }
+
+    function confirmClearAll() {
+      openModal('အားလုံး ဖျက်မလား?', 'သိမ်းထားသမျှ ငွေစာရင်းအားလုံး ပျက်သွားပါမယ်။', () => {
+        state.txs = [];
+        saveState();
+        render();
+        showToast('စာရင်းအားလုံး ဖျက်ပြီးပါပြီ');
+      });
+    }
+
+    function toggleHide() {
+      hideAmount = !hideAmount;
+      document.getElementById('toggleEyeBtn').textContent = hideAmount ? '🙈 ဖော်' : '👁 ဖျောက်';
+      render();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.filter === f);
+      });
+      render();
+    }
+
+    function saveGoal() {
+      const g = Number(document.getElementById('goalInput').value);
+      if (g > 0) {
+        state.goal = g;
+        saveState();
+        render();
+        showToast('ရည်မှန်းချက် သိမ်းပြီးပါပြီ');
+      }
+    }
+
+    function saveCurrency() {
+      state.currency = document.getElementById('currencySelect').value;
+      saveState();
+      render();
+      showToast('ငွေကြေးယူနစ် ပြောင်းပြီးပါပြီ');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, `finance-backup-${todayISO()}.json`);
+      showToast('JSON Backup ဒေါင်းလုပ်ဆွဲပြီးပါပြီ');
+    }
+
+    function exportCSV() {
+      const header = ['Date', 'Type', 'Category', 'Note', 'Amount'];
+      const rows = state.txs.map(t => {
+        const meta = getCatMeta(t.type, t.category);
+        return [t.date, t.type, `"${meta.name}"`, `"${String(t.note).replace(/"/g, '""')}"`, t.amount].join(',');
+      });
+      const csv = '﻿' + [header.join(','), ...rows].join('
+');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, `finance-report-${todayISO()}.csv`);
+      showToast('CSV Export ထုတ်ပြီးပါပြီ');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.txs)) {
+            state = {
+              goal: Number(parsed.goal) || 500000,
+              currency: parsed.currency || 'Ks',
+              txs: parsed.txs
+            };
+            saveState();
+            render();
+            showToast('Backup ပြန်တင်ပြီးပါပြီ');
+          } else {
+            showToast('JSON ဖိုင်ပုံစံ မမှန်ပါ');
+          }
+        } catch (err) {
+          showToast('ဖိုင်ဖတ်၍ မရပါ');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function renderAnalytics() {
+      const days = [];
+      let maxVal = 1;
+      for (let i = 6; i >= 0; i--) {
+        const dStr = dateOffsetISO(i);
+        const inc = state.txs.filter(t => t.date === dStr && t.type === 'income').reduce((s, t) => s + t.amount, 0);
+        const exp = state.txs.filter(t => t.date === dStr && t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+        maxVal = Math.max(maxVal, inc, exp);
+        days.push({ label: dStr.slice(8), inc, exp });
+      }
+      document.getElementById('weekChart').innerHTML = days.map(d => {
+        const incH = Math.round((d.inc / maxVal) * 100);
+        const expH = Math.round((d.exp / maxVal) * 100);
+        return `
+          <div class="bar-col">
+            <div class="bar-pair">
+              <div class="bar inc" style="height:${incH}%"></div>
+              <div class="bar exp" style="height:${expH}%"></div>
+            </div>
+            <span class="bar-lbl">${d.label}</span>
+          </div>
+        `;
+      }).join('');
+
+      const expTxs = state.txs.filter(t => t.type === 'expense');
+      const totalExp = expTxs.reduce((s, t) => s + t.amount, 0);
+      const map = {};
+      expTxs.forEach(t => { map[t.category] = (map[t.category] || 0) + t.amount; });
+      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+
+      const catEl = document.getElementById('categoryBreakdown');
+      if (!entries.length) {
+        catEl.innerHTML = '<div style="font-size:13px;color:#555;font-weight:700;">ထွက်ငွေ စာရင်းမရှိသေးပါ။</div>';
+      } else {
+        catEl.innerHTML = entries.map(([catId, sum]) => {
+          const meta = getCatMeta('expense', catId);
+          const pct = totalExp ? Math.round((sum / totalExp) * 100) : 0;
+          return `
+            <div class="cat-bar-row">
+              <div class="cat-bar-head">
+                <span>${meta.emoji} ${meta.name}</span>
+                <span>${fmt(sum)} (${pct}%)</span>
+              </div>
+              <div class="cat-track"><div class="cat-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const ratio = state.goal ? Math.round((totalExp / state.goal) * 100) : 0;
+      const tipEl = document.getElementById('spendingTip');
+      if (ratio >= 100) {
+        tipEl.textContent = 'သတိပြုရန်: ဒီလ အသုံးစရိတ် ရည်မှန်းချက်ကို ကျော်လွန်နေပါပြီ။ အပိုအသုံးစရိတ်တွေ လျှော့ချဖို့ အကြံပြုပါတယ်။';
+      } else if (ratio >= 75) {
+        tipEl.textContent = `ရည်မှန်းချက်ရဲ့ ${ratio}% သုံးပြီးပါပြီ။ ကျန်တဲ့နေ့တွေအတွက် ချွေတာသုံးဖို့ အချိန်ကောင်းပါ။`;
+      } else {
+        tipEl.textContent = `ကောင်းပါတယ်! ရည်မှန်းချက်ရဲ့ ${ratio}% ပဲ သုံးရသေးတာမို့ ငွေစုဖို့ အခြေအနေ အရမ်းကောင်းနေပါတယ်။`;
+      }
+    }
+
+    function render() {
+      const income = state.txs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const expense = state.txs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const balance = income - expense;
+
+      document.getElementById('balanceText').textContent = fmt(balance);
+      document.getElementById('incomeText').textContent = fmt(income);
+      document.getElementById('expenseText').textContent = fmt(expense);
+      document.getElementById('currencyBadge').textContent = state.currency === 'Ks' ? 'MMK (Ks)' : state.currency;
+      document.getElementById('goalLabel').textContent = hideAmount ? '••••••' : Number(state.goal).toLocaleString('en-US') + ' ' + state.currency;
+      document.getElementById('goalInput').value = state.goal;
+      document.getElementById('currencySelect').value = state.currency;
+
+      const pct = Math.min(100, Math.round((expense / (state.goal || 1)) * 100));
+      document.getElementById('goalBar').style.width = pct + '%';
+      document.getElementById('goalPctLabel').textContent = pct + '%';
+
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = state.txs.filter(t => {
+        if (currentFilter !== 'all' && t.type !== currentFilter) return false;
+        if (!q) return true;
+        const meta = getCatMeta(t.type, t.category);
+        return (t.note || '').toLowerCase().includes(q) || meta.name.toLowerCase().includes(q);
+      });
+
+      document.getElementById('txCountBadge').textContent = `${filtered.length} ခု`;
+      const listEl = document.getElementById('txList');
+      if (!filtered.length) {
+        listEl.innerHTML = '<div style="text-align:center;padding:18px;font-weight:700;color:#555;">စာရင်း မရှိသေးပါ။</div>';
+      } else {
+        listEl.innerHTML = filtered.map(t => {
+          const meta = getCatMeta(t.type, t.category);
+          return `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-icon ${t.type === 'income' ? 'inc' : 'exp'}">${meta.emoji}</div>
+                <div class="tx-meta">
+                  <div class="tx-note">${t.note}</div>
+                  <div class="tx-sub">${meta.name} • ${t.date}</div>
+                </div>
+              </div>
+              <div class="tx-right">
+                <span class="tx-amount ${t.type === 'income' ? 'inc' : 'exp'}">${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}</span>
+                <button class="icon-btn" title="ပြင်မည်" onclick="editTx(${t.id})">✏️</button>
+                <button class="icon-btn" title="ဖျက်မည်" onclick="confirmDeleteTx(${t.id})">🗑</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderCategories();
+      renderAnalytics();
+    }
+
+    document.getElementById('txDate').value = todayISO();
+    render();
+  </script>
+</body>
+</html>
